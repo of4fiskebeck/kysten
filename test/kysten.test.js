@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PORTS, BANK, TIERS, TOTAL, daily, portAt } from '../public/js/data.js';
-import { readVerdict, parseJson, judgePrompt } from '../public/js/prompts.js';
+import { PORTS, BANK, TIERS, TOTAL, daily, portAt } from '../js/data.js';
+import { readVerdict, parseJson, judgePrompt } from '../js/prompts.js';
 import handler from '../api/ai.js';
 
 test('34 havner i stigende avstand, fem gull når Kirkenes', () => {

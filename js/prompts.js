@@ -57,6 +57,12 @@ export function readQuestion(v) {
   if (!q || !gold) throw new Error('Uventet svar fra AI');
   return { q, gold };
 }
+// Selve kallet til Claude, likt fra server og nettleser.
+export const claudeBody = (prompt, model) => JSON.stringify({
+  model: model || 'claude-sonnet-5-6', max_tokens: 4000, output_config: { effort: 'low' },
+  messages: [{ role: 'user', content: prompt }]
+});
+export const claudeText = r => r.content.filter(c => c.type === 'text').map(c => c.text).join('');
 export function parseJson(text) {
   const a = text.indexOf('{'), b = text.lastIndexOf('}');
   if (a < 0 || b < a) throw new Error('Fant ikke JSON');

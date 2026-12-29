@@ -1,5 +1,5 @@
 import { PORTS, TIERS, TOTAL, daily, portAt } from './data.js';
-import { judge, makeQuestion } from './ai.js';
+import { judge, makeQuestion, needsKey, onPages, getKey, setKey } from './ai.js';
 import { build, place, sail } from './scene.js';
 
 const $ = id => document.getElementById(id);
@@ -62,10 +62,22 @@ function help() {
 <p>Uenig med dommeren? Trykk «Protester» og forklar hvorfor svaret er riktig. Det kan du gjøre én gang per spørsmål.</p>
 <p>Fem gullfangster tar deg helt til Kirkenes.</p>
 <p class="small">AI-dommeren kan ta feil. Avstandene er omtrentlige. Uoffisielt spill uten tilknytning til rederiene på ruta.</p>
-<div class="stack"><button class="btn" data-close>Skjønner</button></div>`);
+<div class="stack"><button class="btn" data-close>Skjønner</button>${onPages ? '<button class="btn line" id="keybtn">AI-nøkkel</button>' : ''}</div>`);
+  if (onPages) $('keybtn').onclick = () => { $('dlg').close(); keySetup(); };
+}
+
+// Bare på GitHub Pages: nøkkelen lagres i denne nettleseren og sendes bare til Anthropic.
+function keySetup(then) {
+  dialog(`<h2>AI-nøkkel</h2><p>AI-dommeren trenger en nøkkel fra Anthropic. Den lagres bare i denne nettleseren.</p>
+<p><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Lag en nøkkel her</a>, og sett gjerne en forbruksgrense.</p>
+<form id="keyform" class="stack"><input id="key" type="password" autocomplete="off" aria-label="AI-nøkkel" placeholder="${getKey() ? 'Nøkkel er lagret. Lim inn en ny' : 'sk-ant-...'}">
+<button class="btn">Lagre</button>${getKey() ? '<button class="link" type="button" id="forget">Slett nøkkelen</button>' : ''}<button class="link" type="button" data-close>Avbryt</button></form>`);
+  $('keyform').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim(); if (!k) return; setKey(k); $('dlg').close(); then?.(); };
+  if ($('forget')) $('forget').onclick = () => { setKey(''); $('dlg').close(); };
 }
 
 function freeSetup() {
+  if (needsKey()) return keySetup(freeSetup);
   dialog(`<h2>Fri seilas</h2><p>AI lager et nytt spørsmål for hver havn du kommer til. Skriv et tema hvis du vil.</p>
 <form id="themeform" class="stack"><input id="theme" maxlength="80" autocomplete="off" aria-label="Tema, valgfritt" placeholder="Tema, for eksempel mat eller krigen">
 <button class="btn">Kast loss</button><button class="link" type="button" data-close>Avbryt</button></form>`);
@@ -74,6 +86,7 @@ function freeSetup() {
 
 // ---------- Spillet ----------
 function start(mode, theme = '') {
+  if (needsKey()) return keySetup(() => start(mode, theme));
   g = { mode, theme, date: dateKey(), qs: mode === 'dag' ? daily(new Date()) : [], log: [], phase: 'load' };
   place(0); hud(); next();
 }
@@ -237,7 +250,7 @@ function finish() {
   $('share').onclick = async e => {
     const bar = g.log.map(x => ['⬜', '🟦', '🟩', '🟪', '🟥', '🟨'][x.tier]).join('');
     const d = new Date(g.date + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' });
-    const text = `Kysten, ${g.mode === 'dag' ? d : 'fri seilas'}\n${bar}\n${nm} nm, til ${p.name}` + (window.claude?.use ? '' : `\n${location.origin}`);
+    const text = `Kysten, ${g.mode === 'dag' ? d : 'fri seilas'}\n${bar}\n${nm} nm, til ${p.name}` + (window.claude?.use ? '' : `\n${location.origin + location.pathname}`);
     try { await navigator.clipboard.writeText(text); e.target.textContent = 'Kopiert'; } catch { dialog(`<h2>Kopier teksten</h2><p style="white-space:pre-line;user-select:all">${esc(text)}</p>`); }
   };
   $('free').onclick = freeSetup; $('back').onclick = home;

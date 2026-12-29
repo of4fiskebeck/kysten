@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import handler from '../api/ai.js';
 
-const root = new URL('../public/', import.meta.url).pathname;
+const root = new URL('../', import.meta.url).pathname;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 http.createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;

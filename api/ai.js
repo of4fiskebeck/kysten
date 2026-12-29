@@ -1,6 +1,6 @@
 // Vercel-funksjon. Holder API-nøkkelen skjult og bygger instruksen selv,
 // slik at endepunktet bare kan brukes til spillet.
-import { judgePrompt, questionPrompt, parseJson } from '../public/js/prompts.js';
+import { judgePrompt, questionPrompt, parseJson, claudeBody, claudeText } from '../js/prompts.js';
 
 const hits = new Map(); // enkel bremse per IP; nullstilles når funksjonen starter på nytt
 function tooMany(ip) {
@@ -30,18 +30,13 @@ export default async function handler(req, res) {
       method: 'POST',
       signal: AbortSignal.timeout(40000),
       headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model: process.env.KYSTEN_MODEL || 'claude-sonnet-5-6',
-        max_tokens: 4000,
-        output_config: { effort: 'low' },
-        messages: [{ role: 'user', content: prompt }]
-      })
+      body: claudeBody(prompt, process.env.KYSTEN_MODEL)
     });
     if (!r.ok) {
       console.error('Anthropic', r.status, await r.text());
       return res.status(502).json({ error: 'AI-dommeren svarer ikke' });
     }
-    const text = (await r.json()).content.filter(c => c.type === 'text').map(c => c.text).join('');
+    const text = claudeText(await r.json());
     return res.status(200).json(parseJson(text));
   } catch (e) {
     console.error(e);

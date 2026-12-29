@@ -1,4 +1,1 @@
-{
-  "outputDirectory": "public",
-  "functions": { "api/ai.js": { "maxDuration": 45 } }
-}
+{ "functions": { "api/ai.js": { "maxDuration": 45 } } }
