@@ -221,7 +221,7 @@ function map(nm) {
 <path d="M${PORTS.slice(0, at + 1).map(pt).join('L')}" fill="none" stroke="#c8321f" stroke-width="4" stroke-linejoin="round"/>
 ${PORTS.map((q, i) => `<circle cx="${X(q.lon)}" cy="${Y(q.lat)}" r="4" fill="${i <= at ? '#c8321f' : '#7c98a3'}"/>`).join('')}
 <circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="9" fill="#c8321f" stroke="#fff" stroke-width="3"/>
-${at > 1 || at === 0 ? label(0, 14, 6, 'start') : ''}${at < 28 || at === 33 ? label(33, 14, 30, 'end') : ''}${ends ? (p.lon > 29 ? label(at, 12, -16, 'end') : p.lon > 22 ? label(at, 0, -16, 'middle') : label(at, 16, 8, 'start')) : ''}</svg>`;
+${at > 1 || at === 0 ? label(0, 14, 6, 'start') : ''}${at < 28 || at === 33 ? label(33, 14, 30, 'end') : ''}${ends ? (p.lon > 29 ? label(at, 18, -36, 'end') : p.lon > 22 ? label(at, 0, -16, 'middle') : label(at, 16, 8, 'start')) : ''}</svg>`;
 }
 
 function finish() {
