@@ -1,0 +1,9 @@
+{
+  "name": "kysten",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/kysten.test.js",
+    "start": "node test/server.js"
+  }
+}
